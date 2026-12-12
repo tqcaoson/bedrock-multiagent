@@ -1,0 +1,4 @@
+boto3[crt]>=1.40
+strands-agents>=1.0
+cachetools>=5.5
+python-dotenv>=1.0

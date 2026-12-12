@@ -1,0 +1,7 @@
+.env
+aws-outputs.json
+.venv
+__pycache__
+.pytest_cache
+*.pyc
+.git
