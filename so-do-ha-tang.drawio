@@ -1,0 +1,92 @@
+<?xml version="1.0" ?>
+<mxfile host="app.diagrams.net" modified="2026-12-12T15:26:00.000Z" agent="Muse" version="24.0.0" type="device">
+  <diagram id="infra" name="Sơ đồ hạ tầng">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1754" pageHeight="1240" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;SƠ ĐỒ HẠ TẦNG — MULTI-AGENT IT PROJECT ASSISTANT&lt;/b&gt;" style="text;html=1;align=center;fontSize=22;fontColor=#232F3E;" parent="1" vertex="1">
+          <mxGeometry x="300" y="10" width="1100" height="40" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="&lt;b&gt;AWS Cloud (us-east-1)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#FF9900;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=12;fontSize=15;fontColor=#FF9900;" parent="1" vertex="1">
+          <mxGeometry x="430" y="70" width="1240" height="820" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="&lt;b&gt;BRSE / Người dùng&lt;/b&gt;" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#232F3E;resIcon=mxgraph.aws4.user;" parent="1" vertex="1">
+          <mxGeometry x="90" y="180" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="&lt;b&gt;Máy local (Docker)&lt;/b&gt;&lt;br/&gt;CLI Strands SDK&lt;br/&gt;Supervisor Haiku 4.5&lt;br/&gt;Knowledge + Project Data Nova 2 Lite&lt;br/&gt;TTL Cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2FB;strokeColor=#7D8998;fontSize=14;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+          <mxGeometry x="40" y="330" width="300" height="130" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="&lt;b&gt;AWS Console&lt;/b&gt;&lt;br/&gt;Agents &amp;gt; brse_assistant" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#E7157B;resIcon=mxgraph.aws4.management_console;" parent="1" vertex="1">
+          <mxGeometry x="120" y="560" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="&lt;b&gt;AgentCore Harness&lt;/b&gt;&lt;br/&gt;brse_assistant&lt;br/&gt;Claude Haiku 4.5" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#01A88D;resIcon=mxgraph.aws4.bedrock;" parent="1" vertex="1">
+          <mxGeometry x="560" y="150" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="&lt;b&gt;AgentCore Gateway&lt;/b&gt;&lt;br/&gt;brse-tools-gateway (MCP)&lt;br/&gt;Target brse-tools · 5 tool" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#E7157B;resIcon=mxgraph.aws4.api_gateway;" parent="1" vertex="1">
+          <mxGeometry x="860" y="150" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="&lt;b&gt;Bedrock Models&lt;/b&gt;&lt;br/&gt;Haiku 4.5 · Nova 2 Lite&lt;br/&gt;Titan Embeddings V2" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#01A88D;resIcon=mxgraph.aws4.bedrock;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="150" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br/&gt;brse-lab-project-tools&lt;br/&gt;25 task hardcode" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#ED7100;resIcon=mxgraph.aws4.lambda;" parent="1" vertex="1">
+          <mxGeometry x="1450" y="330" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="&lt;b&gt;Prompt Management&lt;/b&gt;&lt;br/&gt;3 prompt version pin" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#01A88D;resIcon=mxgraph.aws4.bedrock;" parent="1" vertex="1">
+          <mxGeometry x="560" y="420" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="&lt;b&gt;Guardrails&lt;/b&gt;&lt;br/&gt;Chặn credential, PII&lt;br/&gt;ApplyGuardrail in/out" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#01A88D;resIcon=mxgraph.aws4.bedrock;" parent="1" vertex="1">
+          <mxGeometry x="860" y="420" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="&lt;b&gt;Knowledge Base&lt;/b&gt;&lt;br/&gt;brse-lab-project-kb&lt;br/&gt;Chunk 512 · overlap 20%" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#01A88D;resIcon=mxgraph.aws4.bedrock;" parent="1" vertex="1">
+          <mxGeometry x="560" y="660" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="&lt;b&gt;Amazon S3 + S3 Vectors&lt;/b&gt;&lt;br/&gt;7 tài liệu docs/&lt;br/&gt;Index 1024 chiều cosine" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#7AA116;resIcon=mxgraph.aws4.s3;" parent="1" vertex="1">
+          <mxGeometry x="860" y="660" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="&lt;b&gt;IAM&lt;/b&gt;&lt;br/&gt;4 role phạm vi hẹp" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#DD344C;resIcon=mxgraph.aws4.iam;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="660" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="&lt;b&gt;CloudWatch&lt;/b&gt;&lt;br/&gt;Metric token, latency&lt;br/&gt;Log Lambda · Trace" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=13;aspect=fixed;shape=mxgraph.aws4.resourceIcon;fillColor=#E7157B;resIcon=mxgraph.aws4.cloudwatch;" parent="1" vertex="1">
+          <mxGeometry x="1450" y="660" width="64" height="64" relative="0" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="4" target="7">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="18" value="Quick create" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="6" target="7">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="19" value="MCP tool" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="7" target="8">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="Invoke" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="8" target="10">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="Suy luận" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="7" target="9">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="22" value="Đọc prompt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="5" target="11">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="Kiểm tra in/out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="5" target="12">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="24" value="Retrieve" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="5" target="13">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="25" value="Tool task" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="5" target="10">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="Embedding" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="13" target="14">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="27" value="search_project_knowledge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="10" target="13">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="28" value="Log" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#545B64;strokeWidth=2;endArrow=block;fontSize=12;" parent="1" edge="1" source="10" target="16">
+          <mxGeometry x="0" y="0" width="0" height="0" relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

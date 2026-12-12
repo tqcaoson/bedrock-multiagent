@@ -1,0 +1,24 @@
+[
+  {
+    "name": "ask_knowledge_agent",
+    "description": "Ủy quyền cho Knowledge Agent tra cứu tài liệu dự án, quy trình, SOP. Gửi nhiệm vụ cụ thể kèm ngữ cảnh.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Nhiệm vụ tra cứu tài liệu giao cho Knowledge Agent"}
+      },
+      "required": ["task"]
+    }
+  },
+  {
+    "name": "ask_project_data_agent",
+    "description": "Ủy quyền cho Project Data Agent truy vấn task, deadline, tiến độ, rủi ro trễ hạn. Gửi nhiệm vụ cụ thể kèm ngữ cảnh.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Nhiệm vụ truy vấn dữ liệu task giao cho Project Data Agent"}
+      },
+      "required": ["task"]
+    }
+  }
+]

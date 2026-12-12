@@ -672,3 +672,40 @@ Gateway target rồi chạy lại script ở 15.1.
 
 Chi phí bản Console: để nguyên gần như 0 USD/ngày; câu hỏi đơn giản
 khoảng 0,005–0,01 USD; báo cáo full flow khoảng 0,02–0,04 USD.
+
+---
+
+## 16. Nâng cấp Console thành multi-agent 3 agent
+
+Mục 15 là một agent tự gọi 5 tool. Để đúng multi-agent trên Console,
+chạy thêm script dưới đây sau khi mục 15 đã xong:
+
+```powershell
+docker compose run --rm app python scripts/create_multi_agent_console.py
+```
+
+Script tạo và cập nhật, chạy lại được không tạo trùng:
+
+- `knowledge_agent` (Nova 2 Lite): chỉ giữ tool
+  `search_project_knowledge` qua target `brse-knowledge`.
+- `project_data_agent` (Nova 2 Lite): chỉ giữ 4 tool task qua target
+  `brse-project-data`.
+- Lambda cầu nối `brse-lab-agent-bridge`: nhận tool
+  `ask_knowledge_agent` / `ask_project_data_agent` của Supervisor và gọi
+  `InvokeHarness` tới agent phụ tương ứng; IAM role chỉ được gọi đúng
+  hai agent phụ.
+- `brse_assistant` cập nhật thành Supervisor (Haiku 4.5): chỉ còn hai
+  tool ủy quyền qua target `brse-supervisor`, system prompt trong
+  `harness/multi/supervisor-prompt.md`.
+
+Prompt và tool schema của ba agent nằm trong `harness/multi/`. Muốn sửa
+hành vi agent nào, sửa file prompt tương ứng rồi chạy lại script.
+
+Kiểm tra: mở **Console > Agents** thấy đủ 3 agent READY. Chat với
+`brse_assistant` hỏi báo cáo tuần, trace phải hiện Supervisor ủy quyền
+cả hai agent phụ rồi tổng hợp báo cáo 6 mục. Hỏi thuần tài liệu chỉ ủy
+quyền Knowledge Agent; hỏi thuần task chỉ ủy quyền Project Data Agent.
+
+Chi phí: để nguyên gần như 0 USD/ngày; câu hỏi đơn giản khoảng
+0,005–0,01 USD; báo cáo tuần full flow khoảng 0,03–0,05 USD. Mô tả vòng
+đời chi tiết xem `MO-TA-LUONG-HOAT-DONG-CONSOLE.md`.
