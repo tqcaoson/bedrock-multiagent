@@ -4,14 +4,10 @@ import argparse
 import logging
 import sys
 
-from .agents import build_supervisor
 from .config import settings
-from .guardrails import apply_guardrail
+from .service import LANGUAGES, answer_question
 from .prompts import prompt_cache_stats
 from .tools import tool_cache_stats
-
-LANGUAGES = {"vi": "Vietnamese", "ja": "Japanese", "en": "English"}
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -53,16 +49,7 @@ def main() -> int:
         return 0
 
     def ask(question: str) -> None:
-        input_check = apply_guardrail(question, "INPUT")
-        if input_check.intervened:
-            print(input_check.text)
-            return
-        # Fresh Supervisor per question: no conversation history leaks,
-        # while module-level TTL caches stay alive in this process.
-        supervisor = build_supervisor(LANGUAGES[args.lang])
-        result = str(supervisor(question))
-        output_check = apply_guardrail(result, "OUTPUT")
-        print(output_check.text)
+        print(answer_question(question, args.lang))
         if args.verbose:
             print(
                 f"Cache stats: prompt={prompt_cache_stats()} tools={tool_cache_stats()}",

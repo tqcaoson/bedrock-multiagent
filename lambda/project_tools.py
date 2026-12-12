@@ -16,6 +16,8 @@ reproducible on any day.
 
 from __future__ import annotations
 
+import json
+import os
 from collections import defaultdict
 from datetime import date, timedelta
 from typing import Any
@@ -187,6 +189,37 @@ def get_overdue_tasks(tasks: list[dict[str, Any]], _params: dict[str, Any]) -> d
     return {"summary": _summary(tasks), "overdue_tasks": overdue}
 
 
+def search_project_knowledge(query: str) -> dict[str, Any]:
+    """Retrieve project documents from the Bedrock Knowledge Base.
+
+    Used by the AgentCore Harness (Quick create) agent through AgentCore
+    Gateway; the Strands app calls Retrieve directly instead.
+    """
+    import boto3
+
+    kb_id = os.environ.get("KNOWLEDGE_BASE_ID", "")
+    if not kb_id:
+        return {"ok": False, "error": {"code": "KB_NOT_CONFIGURED",
+                "message": "KNOWLEDGE_BASE_ID is not set on the Lambda"}}
+    client = boto3.client("bedrock-agent-runtime")
+    response = client.retrieve(
+        knowledgeBaseId=kb_id,
+        retrievalQuery={"text": query},
+        retrievalConfiguration={
+            "vectorSearchConfiguration": {"numberOfResults": 5}
+        },
+    )
+    results = []
+    for item in response.get("retrievalResults", []):
+        location = item.get("location", {}).get("s3Location", {})
+        results.append({
+            "content": item.get("content", {}).get("text", ""),
+            "source": location.get("uri", "").rsplit("/", 1)[-1],
+            "score": item.get("score"),
+        })
+    return {"ok": True, "query": query, "results": results}
+
+
 _ACTIONS = {
     "get_project_tasks": get_project_tasks,
     "get_task_details": get_task_details,
@@ -197,8 +230,34 @@ _ACTIONS = {
 
 def lambda_handler(event: dict[str, Any] | None, _context: Any = None) -> dict[str, Any]:
     event = event or {}
-    action = event.get("action", "get_project_tasks")
-    params = event.get("params") or {}
+    # AgentCore Gateway (Harness / Quick create agent) passes the tool name
+    # via Lambda context, arguments as the event body.
+    ctx = getattr(_context, "client_context", None)
+    custom = (getattr(ctx, "custom", None) or {}) if ctx else {}
+    gateway_tool = custom.get("bedrockAgentCoreToolName", "")
+    if gateway_tool:
+        tool_name = gateway_tool.split("___", 1)[-1]
+        if tool_name == "search_project_knowledge":
+            return search_project_knowledge(str(event.get("query", "")))
+        result = lambda_handler(
+            {"action": tool_name, "params": event}, None
+        )
+        return result
+    # Amazon Bedrock Agents (Console) action groups send a different event
+    # shape: {"actionGroup": ..., "function": ..., "parameters": [...]} and
+    # expect a functionResponse envelope back. Support both shapes so the
+    # same Lambda serves the Strands SDK app and the Console agents.
+    bedrock_agent_event = "function" in event and "actionGroup" in event
+    if bedrock_agent_event:
+        action = event.get("function", "get_project_tasks")
+        params = {
+            item.get("name"): item.get("value")
+            for item in event.get("parameters") or []
+            if item.get("name")
+        }
+    else:
+        action = event.get("action", "get_project_tasks")
+        params = event.get("params") or {}
     try:
         today = _parse_date(event.get("demo_date"))
     except ValueError:
@@ -220,5 +279,21 @@ def lambda_handler(event: dict[str, Any] | None, _context: Any = None) -> dict[s
 
     data = handler(_tasks(today), params)
     if "error" in data:
-        return {"ok": False, "action": action, "demo_date": today.isoformat(), **data}
-    return {"ok": True, "action": action, "demo_date": today.isoformat(), "data": data}
+        result = {"ok": False, "action": action, "demo_date": today.isoformat(), **data}
+    else:
+        result = {"ok": True, "action": action,
+                  "demo_date": today.isoformat(), "data": data}
+    if bedrock_agent_event:
+        return {
+            "messageVersion": "1.0",
+            "response": {
+                "actionGroup": event.get("actionGroup", ""),
+                "function": event.get("function", ""),
+                "functionResponse": {
+                    "responseBody": {
+                        "TEXT": {"body": json.dumps(result, ensure_ascii=False)}
+                    }
+                },
+            },
+        }
+    return result

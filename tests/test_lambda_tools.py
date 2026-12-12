@@ -62,3 +62,34 @@ def test_invalid_action():
     result = call("delete_everything")
     assert result["ok"] is False
     assert result["error"]["code"] == "INVALID_ACTION"
+
+
+def test_bedrock_agent_console_event_shape():
+    import json as _json
+
+    result = project_tools.lambda_handler({
+        "messageVersion": "1.0",
+        "actionGroup": "project-data-tools",
+        "function": "get_task_details",
+        "parameters": [{"name": "task_id", "type": "string", "value": "TASK-018"}],
+    })
+    assert result["messageVersion"] == "1.0"
+    response = result["response"]
+    assert response["actionGroup"] == "project-data-tools"
+    assert response["function"] == "get_task_details"
+    body = _json.loads(response["functionResponse"]["responseBody"]["TEXT"]["body"])
+    assert body["ok"] is True
+    assert body["data"]["task"]["task_id"] == "TASK-018"
+    assert body["data"]["task"]["risk_level"] == "HIGH"
+
+
+def test_agentcore_gateway_event_shape():
+    class _Ctx:
+        class client_context:
+            custom = {"bedrockAgentCoreToolName": "brse-tools___get_overdue_tasks"}
+
+    result = project_tools.lambda_handler({}, _Ctx())
+    assert result["ok"] is True
+    assert [t["task_id"] for t in result["data"]["overdue_tasks"]] == [
+        "TASK-009", "TASK-015",
+    ]

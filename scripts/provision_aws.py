@@ -324,7 +324,7 @@ class Provisioner:
         self.outputs["DATA_SOURCE_ID"] = data_source_id
 
     # ---------- Lambda ----------
-    def deploy_lambda(self, lambda_role_arn: str) -> None:
+    def deploy_lambda(self, lambda_role_arn: str, kb_id: str) -> None:
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.write(ROOT / "lambda" / "project_tools.py", "project_tools.py")
@@ -361,6 +361,31 @@ class Provisioner:
             log(f"Created Lambda: {self.lambda_name}")
         waiter = self.lambda_client.get_waiter("function_active_v2")
         waiter.wait(FunctionName=self.lambda_name)
+        # Code update is async: wait until LastUpdateStatus leaves
+        # InProgress, otherwise UpdateFunctionConfiguration conflicts.
+        updated = self.lambda_client.get_waiter("function_updated_v2")
+        updated.wait(FunctionName=self.lambda_name)
+        # The AgentCore Harness agent reaches the Knowledge Base through
+        # this Lambda (search_project_knowledge tool via Gateway).
+        self.lambda_client.update_function_configuration(
+            FunctionName=self.lambda_name,
+            Environment={"Variables": {"KNOWLEDGE_BASE_ID": kb_id}},
+        )
+        self.iam.put_role_policy(
+            RoleName=lambda_role_arn.rsplit("/", 1)[-1],
+            PolicyName="kb-retrieve",
+            PolicyDocument=json.dumps({
+                "Version": "2012-10-17",
+                "Statement": [{
+                    "Effect": "Allow",
+                    "Action": ["bedrock:Retrieve"],
+                    "Resource": [
+                        f"arn:aws:bedrock:{self.region}:{self.account_id}:"
+                        f"knowledge-base/{kb_id}"
+                    ],
+                }],
+            }),
+        )
         self.outputs["LAMBDA_FUNCTION_NAME"] = self.lambda_name
 
     # ---------- Prompt Management ----------
@@ -521,7 +546,7 @@ class Provisioner:
     def write_env(self, profile: str | None) -> None:
         values = {
             "AWS_REGION": self.region,
-            "AWS_PROFILE": profile or "",
+            **({"AWS_PROFILE": profile} if profile else {}),
             "SUPERVISOR_MODEL_ID": self.supervisor_model_id,
             "SPECIALIST_MODEL_ID": self.specialist_model_id,
             "KNOWLEDGE_BASE_ID": self.outputs["KNOWLEDGE_BASE_ID"],
@@ -559,7 +584,7 @@ class Provisioner:
         kb_role_arn, lambda_role_arn = self.create_roles(vector_bucket_arn, index_arn)
         kb_id = self.create_knowledge_base(kb_role_arn, vector_bucket_arn, index_arn)
         self.create_data_source_and_sync(kb_id)
-        self.deploy_lambda(lambda_role_arn)
+        self.deploy_lambda(lambda_role_arn, kb_id)
         self.create_prompts()
         self.create_guardrail()
         self.write_env(profile)
