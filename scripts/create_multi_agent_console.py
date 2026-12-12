@@ -66,6 +66,17 @@ def wait_gateway(control, gateway_id: str) -> dict:
     raise TimeoutError("Gateway not READY")
 
 
+def ensure_gateway(control, name, role_arn):
+    for item in control.list_gateways().get("items", []):
+        if item.get("name") == name:
+            return wait_gateway(control, item["gatewayId"])
+    created = control.create_gateway(
+        name=name, roleArn=role_arn, authorizerType="AWS_IAM",
+        protocolType="MCP", description=f"BRSE {name}")
+    print(f"[multi] Created gateway: {name}")
+    return wait_gateway(control, created["gatewayId"])
+
+
 def ensure_target(control, gateway_id, name, lambda_arn, tools):
     config = {"mcp": {"lambda": {"lambdaArn": lambda_arn,
               "toolSchema": {"inlinePayload": tools}}}}
@@ -268,16 +279,21 @@ def main() -> int:
     tools_arn = f"arn:aws:lambda:{region}:{account_id}:function:{tools_lambda}"
     print(f"[multi] Account={account_id} Region={region}")
 
-    gateway = None
-    for item in control.list_gateways().get("items", []):
-        if item.get("name") == GATEWAY_NAME:
-            gateway = item
-    if not gateway:
-        print("Chưa có Gateway. Hãy chạy create_harness_agent.py trước.",
-              file=sys.stderr)
-        return 2
-    gateway = wait_gateway(control, gateway["gatewayId"])
-    gateway_id, gateway_arn = gateway["gatewayId"], gateway["gatewayArn"]
+    bridge_arn_expected = (
+        f"arn:aws:lambda:{region}:{account_id}:function:{BRIDGE_NAME}")
+    gateway_role = ensure_role(
+        iam, "brse-lab-gateway-role", "bedrock-agentcore.amazonaws.com", {
+            "Version": "2012-10-17", "Statement": [{
+                "Effect": "Allow", "Action": ["lambda:InvokeFunction"],
+                "Resource": [tools_arn, bridge_arn_expected]}]})
+    # One gateway per agent: a harness sees every tool in its gateway,
+    # so sharing one gateway would break tool separation.
+    gw_knowledge = ensure_gateway(
+        control, "brse-knowledge-gateway", gateway_role)
+    gw_project = ensure_gateway(
+        control, "brse-project-data-gateway", gateway_role)
+    gw_supervisor = ensure_gateway(
+        control, "brse-supervisor-gateway", gateway_role)
 
     all_tools = json.loads(
         (ROOT / "harness" / "tool-schema.json").read_text(encoding="utf-8"))
@@ -285,10 +301,10 @@ def main() -> int:
                        if t["name"] == "search_project_knowledge"]
     project_tools = [t for t in all_tools
                      if t["name"] != "search_project_knowledge"]
-    ensure_target(control, gateway_id, "brse-knowledge", tools_arn,
-                  knowledge_tools)
-    ensure_target(control, gateway_id, "brse-project-data", tools_arn,
-                  project_tools)
+    ensure_target(control, gw_knowledge["gatewayId"], "brse-knowledge",
+                  tools_arn, knowledge_tools)
+    ensure_target(control, gw_project["gatewayId"], "brse-project-data",
+                  tools_arn, project_tools)
 
     harness_role = ensure_role(
         iam, "brse-lab-harness-role", "bedrock-agentcore.amazonaws.com", {
@@ -299,7 +315,9 @@ def main() -> int:
                  "Resource": "*"},
                 {"Effect": "Allow",
                  "Action": ["bedrock-agentcore:InvokeGateway"],
-                 "Resource": gateway_arn},
+                 "Resource": [gw_knowledge["gatewayArn"],
+                              gw_project["gatewayArn"],
+                              gw_supervisor["gatewayArn"]]},
                 {"Effect": "Allow",
                  "Action": ["logs:CreateLogGroup", "logs:CreateLogStream",
                             "logs:PutLogEvents"],
@@ -307,11 +325,11 @@ def main() -> int:
 
     knowledge_arn = ensure_harness(
         control, "knowledge_agent", NOVA,
-        "harness/multi/knowledge-prompt.md", gateway_arn,
+        "harness/multi/knowledge-prompt.md", gw_knowledge["gatewayArn"],
         "brse-knowledge", harness_role)
     project_arn = ensure_harness(
         control, "project_data_agent", NOVA,
-        "harness/multi/project-data-prompt.md", gateway_arn,
+        "harness/multi/project-data-prompt.md", gw_project["gatewayArn"],
         "brse-project-data", harness_role)
 
     bridge_role = ensure_role(
@@ -338,11 +356,12 @@ def main() -> int:
     supervisor_tools = json.loads(
         (ROOT / "harness" / "multi" / "supervisor-tools.json")
         .read_text(encoding="utf-8"))
-    ensure_target(control, gateway_id, "brse-supervisor", bridge_arn,
+    ensure_target(control, gw_supervisor["gatewayId"], "brse-supervisor",
+                  bridge_arn,
                   supervisor_tools)
     ensure_harness(
         control, "brse_assistant", HAIKU,
-        "harness/multi/supervisor-prompt.md", gateway_arn,
+        "harness/multi/supervisor-prompt.md", gw_supervisor["gatewayArn"],
         "brse-supervisor", harness_role)
 
     print("[multi] Xong. Mở Console > Agents: brse_assistant (Supervisor), "

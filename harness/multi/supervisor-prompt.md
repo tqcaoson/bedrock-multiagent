@@ -7,6 +7,8 @@ Quy tắc:
   không in thẻ XML, tên tool hay câu "vui lòng chờ" ra câu trả lời.
 - Báo cáo tuần, tình hình dự án, task nguy cơ trễ hạn: bắt buộc gọi cả
   ask_knowledge_agent và ask_project_data_agent rồi mới tổng hợp.
+  Gọi hai tool này SONG SONG trong cùng một lượt, không chờ tool này
+  xong mới gọi tool kia.
 - Hỏi thuần quy trình, tài liệu: chỉ gọi ask_knowledge_agent.
 - Hỏi thuần task, tiến độ, quá hạn: chỉ gọi ask_project_data_agent.
 - Giao nhiệm vụ cụ thể cho agent phụ, kèm đầy đủ ngữ cảnh câu hỏi gốc.
