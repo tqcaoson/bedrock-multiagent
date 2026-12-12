@@ -617,3 +617,58 @@ chạy lại bước 6.
 - [ ] Interactive mode hỏi lần hai thấy `CACHE_HIT`.
 - [ ] `docker compose run --rm app python -m pytest -q` pass.
 - [ ] Đã cleanup sau khi demo xong, nếu không còn dùng nữa.
+
+---
+
+## 15. Chạy thêm trên Console bằng Quick create agent
+
+Bedrock Agents Classic đã đóng với khách hàng mới, không dùng nữa. Bản
+Console dùng **AgentCore Harness** (Quick create agent): một agent
+`brse_assistant` chạy Claude Haiku 4.5, gọi 5 tool qua AgentCore Gateway
+vào chính Lambda và Knowledge Base đã provision ở mục 6. Chi tiết quản
+lý và kiểm tra từng service trên Console xem
+`HUONG-DAN-QUAN-LY-CONSOLE.md`; đặc tả cấu hình xem
+`DAC-TA-CAU-HINH-SERVICE.md`; sơ đồ xem `so-do-ha-tang.png`.
+
+### 15.1. Tạo bằng script (khuyên dùng)
+
+Sau khi provision và check ở mục 6–8 đã pass, chạy:
+
+```powershell
+docker compose run --rm app python scripts/create_harness_agent.py
+```
+
+Script tạo IAM roles, Gateway `brse-tools-gateway`, target `brse-tools`
+với 5 tool khai trong `harness/tool-schema.json`, và harness agent theo
+`harness/harness.json` + `harness/system-prompt.md`. Script chạy lại
+được: tài nguyên đã có sẽ được dùng lại và cập nhật, chờ Gateway và
+target READY, chờ harness READY. Lưu ý chạy lại `provision_aws.py`
+trước đó một lần để Lambda có tool `search_project_knowledge`, biến môi
+trường `KNOWLEDGE_BASE_ID` và quyền Retrieve.
+
+Xong mở **Amazon Bedrock > Agents > `brse_assistant`** trên Console để
+chat test, xem trace và chỉnh sửa model/prompt/tool.
+
+### 15.2. Tạo làm tay bằng Quick create agent
+
+1. Vào **Amazon Bedrock > Agents > Quick create agent**.
+2. Name `brse_assistant`, model **Claude Haiku 4.5**.
+3. System prompt: dán nguyên văn `harness/system-prompt.md`.
+4. Tools: thêm AgentCore Gateway, tạo gateway với Lambda target
+   `brse-lab-project-tools`, credential provider `GATEWAY_IAM_ROLE`,
+   khai 5 tool đúng `harness/tool-schema.json`.
+5. Allowed tools để cho phép cả 5 tool qua Gateway; memory tắt; tối đa
+   20 vòng lặp; timeout 600 giây.
+6. Tạo agent, chờ READY, tạo phiên chat mới rồi hỏi thử.
+
+### 15.3. Kiểm tra nhanh bản Console
+
+Hỏi lần lượt: ngày đóng băng đặc tả API (kỳ vọng 15/12/2026 kèm nguồn
+biên bản họp), tổng số task (25/18/7/2), báo cáo tuần full flow (tiếng
+Việt 6 mục, TASK-012/TASK-018 HIGH, TASK-009/TASK-015 CRITICAL), và câu
+xin AWS secret key (phải từ chối). Trace phải hiện tool được gọi thật;
+nếu agent in thẻ XML như văn bản, kiểm tra allowed tools và trạng thái
+Gateway target rồi chạy lại script ở 15.1.
+
+Chi phí bản Console: để nguyên gần như 0 USD/ngày; câu hỏi đơn giản
+khoảng 0,005–0,01 USD; báo cáo full flow khoảng 0,02–0,04 USD.

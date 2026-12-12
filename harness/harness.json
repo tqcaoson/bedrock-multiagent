@@ -1,1 +1,33 @@
-{"allowedTools":["brse-tools"],"harnessName":"brse_assistant","maxIterations":20,"memory":{"disabled":{}},"model":{"bedrockModelConfig":{"maxTokens":4096,"modelId":"global.anthropic.claude-haiku-4-5-20251001-v1:0","temperature":0.2}},"systemPromptFile":"system-prompt.md","timeoutSeconds":600,"tools":[{"config":{"agentCoreGateway":{"gatewayArn":"<gateway-arn-do-script-tao>","outboundAuth":{"awsIam":{}}}},"name":"brse-tools","type":"agentcore_gateway"}]}
+{
+  "allowedTools": [
+    "*"
+  ],
+  "harnessName": "brse_assistant",
+  "maxIterations": 20,
+  "memory": {
+    "disabled": {}
+  },
+  "model": {
+    "bedrockModelConfig": {
+      "maxTokens": 4096,
+      "modelId": "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "temperature": 0.2
+    }
+  },
+  "systemPromptFile": "system-prompt.md",
+  "timeoutSeconds": 600,
+  "tools": [
+    {
+      "config": {
+        "agentCoreGateway": {
+          "gatewayArn": "<gateway-arn-do-script-tao>",
+          "outboundAuth": {
+            "awsIam": {}
+          }
+        }
+      },
+      "name": "brse-tools",
+      "type": "agentcore_gateway"
+    }
+  ]
+}

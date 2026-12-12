@@ -48,6 +48,11 @@ test-data/  bộ câu hỏi test kèm đáp án kỳ vọng (không nạp vào K
 prompts/    Prompt gốc của 3 agent, script đưa lên Prompt Management
 lambda/     Lambda project tools, 25 task hardcode, risk tính bằng code
 src/        CLI, 3 agent Strands, tools, guardrails, TTL cache
-scripts/    Provision AWS, kiểm tra service, cleanup
+harness/    Config Quick create agent: system prompt, tool schema, harness.json
+scripts/    Provision AWS, kiểm tra service, tạo harness agent, cleanup
 tests/      Test Lambda risk/summary, cache, prompt rendering
+so-do-ha-tang.png                 Sơ đồ hạ tầng
+DAC-TA-CAU-HINH-SERVICE.md        Đặc tả cấu hình từng service
+HUONG-DAN-QUAN-LY-CONSOLE.md      Quản lý/kiểm tra hạ tầng trên Console
+HUONG-DAN-CHAY-TREN-CONSOLE.md    Quick create agent: script và làm tay
 ```
