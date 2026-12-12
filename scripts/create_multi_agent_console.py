@@ -14,6 +14,8 @@ reused by name and updated in place.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import io
 import json
 import secrets
@@ -29,8 +31,9 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parent.parent
 GATEWAY_NAME = "brse-tools-gateway"
 BRIDGE_NAME = "brse-lab-agent-bridge"
-HAIKU = "global.anthropic.claude-haiku-4-5-20251001-v1:0"
-NOVA = "global.amazon.nova-2-lite-v1:0"
+HAIKU = "global.amazon.ergo-1.0"  # Supervisor model
+NOVA = "global.amazon.ergo-1.0"  # Specialist model
+FORCE = "--force" in sys.argv
 
 
 def ensure_role(iam, name: str, service: str, policy: dict) -> str:
@@ -72,6 +75,18 @@ def ensure_target(control, gateway_id, name, lambda_arn, tools):
             gatewayIdentifier=gateway_id).get("items", []):
         if target.get("name") == name:
             existing = target
+    if existing and not FORCE:
+        current = control.get_gateway_target(
+            gatewayIdentifier=gateway_id, targetId=existing["targetId"])
+        lam = (current.get("targetConfiguration", {}).get("mcp", {})
+               .get("lambda", {}))
+        current_tools = lam.get("toolSchema", {}).get("inlinePayload", [])
+        if (current.get("status") == "READY"
+                and lam.get("lambdaArn") == lambda_arn
+                and json.dumps(current_tools, sort_keys=True)
+                == json.dumps(tools, sort_keys=True)):
+            print(f"[multi] Target unchanged, skip: {name}")
+            return existing["targetId"]
     if existing:
         control.update_gateway_target(
             gatewayIdentifier=gateway_id, targetId=existing["targetId"],
@@ -128,6 +143,30 @@ def ensure_harness(control, name, model_id, prompt_file, gateway_arn,
     for harness in control.list_harnesses().get("harnesses", []):
         if harness.get("harnessName") == name:
             existing = harness
+    if existing and not FORCE:
+        current = control.get_harness(
+            harnessId=existing["harnessId"])["harness"]
+        cur_tools = current.get("tools", [])
+        tool_ok = (
+            len(cur_tools) == 1
+            and cur_tools[0].get("type") == "agentcore_gateway"
+            and cur_tools[0].get("name") == tool_name
+            and cur_tools[0].get("config", {}).get("agentCoreGateway", {})
+            .get("gatewayArn") == gateway_arn)
+        unchanged = (
+            current.get("status") == "READY"
+            and current.get("executionRoleArn") == role_arn
+            and current.get("model", {}).get("bedrockModelConfig", {})
+            .get("modelId") == model_id
+            and current.get("systemPrompt") == config["systemPrompt"]
+            and tool_ok
+            and current.get("allowedTools") == ["*"]
+            and current.get("memory") == {"disabled": {}}
+            and current.get("maxIterations") == 20
+            and current.get("timeoutSeconds") == 600)
+        if unchanged:
+            print(f"[multi] Harness unchanged, skip: {name}")
+            return current["arn"]
     if existing:
         update = dict(config)
         update["memory"] = {"optionalValue": config["memory"]}
@@ -156,8 +195,38 @@ def deploy_bridge(session, role_arn, env_vars):
     lam = session.client("lambda")
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.write(ROOT / "lambda" / "agent_bridge.py", "agent_bridge.py")
+        # Fixed timestamp so the zip hash is stable for change detection.
+        info = zipfile.ZipInfo("agent_bridge.py", date_time=(2026, 1, 1, 0, 0, 0))
+        archive.writestr(info, (ROOT / "lambda" / "agent_bridge.py")
+                         .read_bytes())
     code = buffer.getvalue()
+    try:
+        current = lam.get_function(FunctionName=BRIDGE_NAME)
+        cfg = current["Configuration"]
+        code_sha = base64.b64encode(
+            hashlib.sha256(code).digest()).decode()
+        if (not FORCE
+                and cfg.get("CodeSha256") == code_sha
+                and cfg.get("Role") == role_arn
+                and cfg.get("Timeout") == 300
+                and cfg.get("MemorySize") == 256
+                and cfg.get("Environment", {}).get("Variables") == env_vars):
+            print(f"[multi] Bridge unchanged, skip: {BRIDGE_NAME}")
+            return cfg["FunctionArn"]
+        raise ClientError({"Error": {"Code": "NeedsUpdate"}}, "GetFunction")
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] == "ResourceNotFoundException":
+            lam.create_function(
+                FunctionName=BRIDGE_NAME, Runtime="python3.12", Role=role_arn,
+                Handler="agent_bridge.lambda_handler",
+                Code={"ZipFile": code}, Timeout=300, MemorySize=256,
+                Environment={"Variables": env_vars}, Publish=True)
+            lam.get_waiter("function_active_v2").wait(
+                FunctionName=BRIDGE_NAME)
+            arn = lam.get_function(
+                FunctionName=BRIDGE_NAME)["Configuration"]["FunctionArn"]
+            print(f"[multi] Bridge Lambda ready: {BRIDGE_NAME}")
+            return arn
     try:
         lam.get_function(FunctionName=BRIDGE_NAME)
         lam.update_function_code(FunctionName=BRIDGE_NAME, ZipFile=code,
