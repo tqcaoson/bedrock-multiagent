@@ -31,8 +31,8 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parent.parent
 GATEWAY_NAME = "brse-tools-gateway"
 BRIDGE_NAME = "brse-lab-agent-bridge"
-HAIKU = "global.amazon.ergo-1.0"  # Supervisor model
-NOVA = "global.amazon.ergo-1.0"  # Specialist model
+HAIKU = "deepseek.v3.2"  # Supervisor model
+NOVA = "qwen.qwen3-next-80b-a3b"  # Specialist model
 FORCE = "--force" in sys.argv
 
 
