@@ -128,7 +128,7 @@ def ensure_harness(control, name, model_id, prompt_file, gateway_arn,
     config = {
         "executionRoleArn": role_arn,
         "model": {"bedrockModelConfig": {
-            "modelId": model_id, "temperature": 0.2, "maxTokens": 4096}},
+            "modelId": model_id, "maxTokens": 4096}},  # Ergo rejects temperature
         "systemPrompt": [{"text": prompt}],
         "tools": [{"type": "agentcore_gateway", "name": tool_name,
                    "config": {"agentCoreGateway": {
@@ -158,6 +158,8 @@ def ensure_harness(control, name, model_id, prompt_file, gateway_arn,
             and current.get("executionRoleArn") == role_arn
             and current.get("model", {}).get("bedrockModelConfig", {})
             .get("modelId") == model_id
+            and "temperature" not in current.get("model", {})
+            .get("bedrockModelConfig", {})
             and current.get("systemPrompt") == config["systemPrompt"]
             and tool_ok
             and current.get("allowedTools") == ["*"]
