@@ -266,6 +266,28 @@ def main() -> int:
         print(f"[harness] Created harness agent: {HARNESS_NAME} id={harness_id}")
     else:
         harness_id = existing["harnessId"]
+        current = control.get_harness(harnessId=harness_id)["harness"]
+        cur_model = current.get("model", {}).get("bedrockModelConfig", {})
+        cur_prompt = (current.get("systemPrompt") or [{}])[0].get("text", "")
+        cur_tools = current.get("tools") or []
+        cur_gw = ""
+        if cur_tools:
+            cur_gw = (cur_tools[0].get("config", {}).get("agentCoreGateway", {})
+                      .get("gatewayArn", ""))
+        cur_guard = (cur_model.get("additionalParams", {})
+                     .get("guardrailConfig", {}))
+        desired_guard = config["model"]["bedrockModelConfig"]["additionalParams"]["guardrailConfig"]
+        unchanged = (
+            cur_model.get("modelId") == MODEL_ID
+            and cur_model.get("maxTokens") == 16384
+            and cur_prompt == system_prompt
+            and cur_gw == gateway_arn
+            and cur_guard.get("guardrailIdentifier") == desired_guard["guardrailIdentifier"]
+            and str(cur_guard.get("guardrailVersion")) == str(desired_guard["guardrailVersion"])
+            and current.get("status") == "READY")
+        if unchanged:
+            print("[harness] Agent unchanged; skip update")
+            return 0
         update_config = dict(config)
         # UpdateHarness wraps memory in optionalValue, unlike CreateHarness.
         update_config["memory"] = {"optionalValue": config["memory"]}
