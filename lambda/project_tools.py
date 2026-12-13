@@ -189,6 +189,16 @@ def get_overdue_tasks(tasks: list[dict[str, Any]], _params: dict[str, Any]) -> d
     return {"summary": _summary(tasks), "overdue_tasks": overdue}
 
 
+def get_at_risk_tasks(tasks: list[dict[str, Any]], _params: dict[str, Any]) -> dict[str, Any]:
+    """Only tasks needing attention, compact fields for the weekly report."""
+    fields = ("task_id", "title", "assignee", "deadline", "days_left",
+              "progress_percent", "risk_level", "blocker", "dependencies")
+    risky = [t for t in tasks if t["risk_level"] in {"CRITICAL", "HIGH", "MEDIUM"}]
+    risky.sort(key=lambda t: t["days_left"])
+    return {"summary": _summary(tasks),
+            "at_risk_tasks": [{k: t.get(k) for k in fields} for t in risky]}
+
+
 def search_project_knowledge(query: str) -> dict[str, Any]:
     """Retrieve project documents from the Bedrock Knowledge Base.
 
@@ -225,6 +235,7 @@ _ACTIONS = {
     "get_task_details": get_task_details,
     "get_team_progress": get_team_progress,
     "get_overdue_tasks": get_overdue_tasks,
+    "get_at_risk_tasks": get_at_risk_tasks,
 }
 
 

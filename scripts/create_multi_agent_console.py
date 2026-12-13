@@ -31,8 +31,8 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parent.parent
 GATEWAY_NAME = "brse-tools-gateway"
 BRIDGE_NAME = "brse-lab-agent-bridge"
-HAIKU = "deepseek.v3.2"  # Supervisor model
-NOVA = "qwen.qwen3-next-80b-a3b"  # Specialist model
+HAIKU = "global.amazon.nova-2-lite-v1:0"  # Supervisor model
+NOVA = "global.amazon.nova-2-lite-v1:0"  # Specialist model
 FORCE = "--force" in sys.argv
 
 
@@ -145,6 +145,10 @@ def ensure_harness(control, name, model_id, prompt_file, gateway_arn,
                    "config": {"agentCoreGateway": {
                        "gatewayArn": gateway_arn,
                        "outboundAuth": {"awsIam": {}}}}}],
+        "environment": {"agentCoreRuntimeEnvironment": {
+            "lifecycleConfiguration": {
+                "idleRuntimeSessionTimeout": 60,
+                "maxLifetime": 3600}}},
         "allowedTools": ["*"],
         "memory": {"disabled": {}},
         "maxIterations": 20,
@@ -175,6 +179,10 @@ def ensure_harness(control, name, model_id, prompt_file, gateway_arn,
             .get("maxTokens") == 16384
             and current.get("systemPrompt") == config["systemPrompt"]
             and tool_ok
+            and current.get("environment", {})
+            .get("agentCoreRuntimeEnvironment", {})
+            .get("lifecycleConfiguration", {})
+            .get("idleRuntimeSessionTimeout") == 60
             and current.get("allowedTools") == ["*"]
             and current.get("memory") == {"disabled": {}}
             and current.get("maxIterations") == 20

@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HARNESS_NAME = "brse_assistant"
 GATEWAY_NAME = "brse-tools-gateway"
 TARGET_NAME = "brse-tools"
-MODEL_ID = "global.anthropic.claude-haiku-4-5-20251001-v1:0"
+MODEL_ID = "global.amazon.nova-2-lite-v1:0"
 
 
 def ensure_role(iam, name: str, policy: dict) -> str:
@@ -198,6 +198,12 @@ def main() -> int:
                 "Resource": [gateway_arn],
             },
             {
+                "Sid": "Guardrail",
+                "Effect": "Allow",
+                "Action": ["bedrock:ApplyGuardrail"],
+                "Resource": [f"arn:aws:bedrock:{region}:{account_id}:guardrail/{env.get('GUARDRAIL_ID','*')}"],
+            },
+            {
                 "Sid": "Logs",
                 "Effect": "Allow",
                 "Action": [
@@ -217,9 +223,12 @@ def main() -> int:
         "executionRoleArn": harness_role_arn,
         "model": {
             "bedrockModelConfig": {
-                "modelId": env.get("SUPERVISOR_MODEL_ID", MODEL_ID),
-                "temperature": 0.2,
-                "maxTokens": 4096,
+                "modelId": MODEL_ID,
+                "maxTokens": 16384,
+                "additionalParams": {"guardrailConfig": {
+                    "guardrailIdentifier": env["GUARDRAIL_ID"],
+                    "guardrailVersion": env.get("GUARDRAIL_VERSION", "1"),
+                    "trace": "enabled"}},
             }
         },
         "systemPrompt": [{"text": system_prompt}],
@@ -233,6 +242,10 @@ def main() -> int:
                 }
             },
         }],
+        "environment": {"agentCoreRuntimeEnvironment": {
+            "lifecycleConfiguration": {
+                "idleRuntimeSessionTimeout": 60,
+                "maxLifetime": 3600}}},
         "allowedTools": ["*"],
         "memory": {"disabled": {}},
         "maxIterations": 20,
