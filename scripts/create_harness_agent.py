@@ -269,6 +269,12 @@ def main() -> int:
         update_config = dict(config)
         # UpdateHarness wraps memory in optionalValue, unlike CreateHarness.
         update_config["memory"] = {"optionalValue": config["memory"]}
+        for attempt in range(30):
+            status = control.get_harness(harnessId=harness_id)["harness"].get("status")
+            if status not in {"CREATING", "UPDATING"}:
+                break
+            print(f"[harness] Agent {status}; waiting...")
+            time.sleep(10)
         control.update_harness(
             harnessId=harness_id,
             clientToken=secrets.token_hex(20),

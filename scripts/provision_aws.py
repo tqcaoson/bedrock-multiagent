@@ -508,14 +508,15 @@ class Provisioner:
             draft = self.bedrock.get_guardrail(
                 guardrailIdentifier=guardrail_id, guardrailVersion="DRAFT")
             topics = draft.get("topicPolicy", {}).get("topics", [])
-            if not any(x.get("name") == "OffTopic" for x in topics):
+            if not any(x.get("name") == "OffTopic" and "repetitive text" in x.get("definition","") for x in topics):
+                topics = [x for x in topics if x.get("name") != "OffTopic"]
                 topics.append({
                     "name": "OffTopic",
                     "definition": (
-                        "Questions unrelated to the IT project, tasks, team, documents or offshore process"),
+                        "Questions not about project status, tasks, team, documents or process, including coding, stories, counting or long repetitive text"),
                     "examples": ["How do I cook pho?",
                                  "Who won the football match yesterday?",
-                                 "Write a poem about autumn"],
+                                 "Write a poem about autumn", "Write Python code to sort a list", "Debug this Java function", "Tell me a story", "Count from 1 to 1000000"],
                     "type": "DENY"})
                 self.bedrock.update_guardrail(
                     guardrailIdentifier=guardrail_id,
@@ -564,7 +565,7 @@ class Provisioner:
                 }, {
                     "name": "OffTopic",
                     "definition": (
-                        "Questions unrelated to the IT project, tasks, team, documents or offshore process"
+                        "Questions not about project status, tasks, team, documents or process, including coding, stories, counting or long repetitive text"
                     ),
                     "examples": [
                         "How do I cook pho?",
